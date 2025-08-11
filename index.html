@@ -1,0 +1,1502 @@
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamatkan Penjelajah - Game Otot Lurik</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(to bottom, #87CEEB 0%, #B0E0E6 30%, #98FB98 70%, #228B22 100%);
+            overflow: hidden;
+        }
+
+        .mountains {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: 
+                /* Gunung jauh */
+                radial-gradient(ellipse 200px 150px at 20% 100%, #4682B4 0%, #4682B4 50%, transparent 50%),
+                radial-gradient(ellipse 180px 120px at 35% 100%, #5F9EA0 0%, #5F9EA0 50%, transparent 50%),
+                radial-gradient(ellipse 220px 180px at 65% 100%, #708090 0%, #708090 50%, transparent 50%),
+                radial-gradient(ellipse 160px 100px at 80% 100%, #778899 0%, #778899 50%, transparent 50%),
+                /* Gunung dekat */
+                radial-gradient(ellipse 300px 250px at 10% 100%, #2F4F4F 0%, #2F4F4F 60%, transparent 60%),
+                radial-gradient(ellipse 280px 220px at 90% 100%, #2F4F4F 0%, #2F4F4F 60%, transparent 60%);
+        }
+
+        .cliff-left {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 35%;
+            height: 400px;
+            background: linear-gradient(135deg, #696969 0%, #2F4F4F 50%, #1C1C1C 100%);
+            clip-path: polygon(0 100%, 100% 100%, 85% 0, 0 20%);
+            box-shadow: inset -10px 0 20px rgba(0,0,0,0.3);
+        }
+
+        .cliff-right {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 35%;
+            height: 400px;
+            background: linear-gradient(225deg, #696969 0%, #2F4F4F 50%, #1C1C1C 100%);
+            clip-path: polygon(0 100%, 100% 100%, 100% 20%, 15% 0);
+            box-shadow: inset 10px 0 20px rgba(0,0,0,0.3);
+        }
+
+        .cliff-left::before {
+            content: '';
+            position: absolute;
+            top: 20%;
+            left: 70%;
+            width: 20px;
+            height: 15px;
+            background: #228B22;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 
+                -10px 20px 0 -5px #228B22,
+                5px 30px 0 -3px #32CD32,
+                -15px 40px 0 -7px #228B22;
+        }
+
+        .cliff-right::before {
+            content: '';
+            position: absolute;
+            top: 25%;
+            right: 70%;
+            width: 18px;
+            height: 12px;
+            background: #228B22;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 
+                10px 25px 0 -4px #228B22,
+                -8px 35px 0 -2px #32CD32,
+                15px 45px 0 -6px #228B22;
+        }
+
+        .bridge {
+            position: absolute;
+            bottom: 280px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 20px;
+            background: linear-gradient(to bottom, #8B4513 0%, #654321 30%, #4A2C17 100%);
+            border-radius: 5px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        .bridge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent 0px,
+                transparent 12px,
+                rgba(0,0,0,0.3) 12px,
+                rgba(0,0,0,0.3) 14px
+            );
+        }
+
+        .bridge::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: calc(100% - 4px);
+            height: 3px;
+            background: linear-gradient(90deg, #A0522D, #8B4513, #A0522D);
+            border-radius: 2px;
+        }
+
+        /* Tiang kiri jembatan */
+        .bridge-cable-left {
+            position: absolute;
+            bottom: 300px;
+            left: 32%;
+            width: 8px;
+            height: 180px;
+            background: linear-gradient(to bottom, #696969 0%, #2F4F4F 50%, #1C1C1C 100%);
+            border-radius: 4px;
+            box-shadow: 2px 0 4px rgba(0,0,0,0.3);
+        }
+
+        .bridge-cable-left::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: -4px;
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle, #4A4A4A, #2C2C2C);
+            border-radius: 50%;
+            border: 2px solid #1A1A1A;
+        }
+
+        .bridge-cable-left::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: -2px;
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, #696969, #2F4F4F);
+            border-radius: 50%;
+        }
+
+        /* Tiang kanan jembatan */
+        .bridge-cable-right {
+            position: absolute;
+            bottom: 300px;
+            right: 32%;
+            width: 8px;
+            height: 180px;
+            background: linear-gradient(to bottom, #696969 0%, #2F4F4F 50%, #1C1C1C 100%);
+            border-radius: 4px;
+            box-shadow: -2px 0 4px rgba(0,0,0,0.3);
+        }
+
+        .bridge-cable-right::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: -4px;
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle, #4A4A4A, #2C2C2C);
+            border-radius: 50%;
+            border: 2px solid #1A1A1A;
+        }
+
+        .bridge-cable-right::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: -2px;
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, #696969, #2F4F4F);
+            border-radius: 50%;
+        }
+
+        /* Kabel utama jembatan */
+        .bridge-main-cable {
+            position: absolute;
+            bottom: 460px;
+            left: 32%;
+            width: 36%;
+            height: 4px;
+            background: linear-gradient(to right, #2C2C2C, #4A4A4A, #2C2C2C);
+            border-radius: 2px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+
+        .bridge-main-cable::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #666, transparent);
+        }
+
+        /* Tali vertikal penggantung */
+        .bridge-vertical-cables {
+            position: absolute;
+            bottom: 300px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 1px;
+        }
+
+        .bridge-vertical-cables::before {
+            content: '';
+            position: absolute;
+            left: 60px;
+            top: -160px;
+            width: 2px;
+            height: 160px;
+            background: linear-gradient(to bottom, #2C2C2C, #4A4A4A);
+            box-shadow: 
+                40px 20px 0 -1px #2C2C2C,
+                80px 40px 0 -1px #2C2C2C,
+                120px 50px 0 -1px #2C2C2C,
+                160px 50px 0 -1px #2C2C2C,
+                200px 40px 0 -1px #2C2C2C,
+                240px 20px 0 -1px #2C2C2C,
+                280px 0px 0 -1px #2C2C2C;
+        }
+
+        .bridge-crack {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #2F1B14, #1A0F0A);
+            transition: width 0.5s ease;
+            z-index: 2;
+        }
+
+        .explorer {
+            position: absolute;
+            bottom: 295px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 75px;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        /* Kepala anak */
+        .explorer::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            height: 35px;
+            background: radial-gradient(circle at 35% 25%, #FFDBAC, #F4C2A1);
+            border-radius: 50%;
+            border: 2px solid #E6B887;
+            box-shadow: inset -2px -2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Badan anak - kemeja hijau */
+        .explorer::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            height: 40px;
+            background: linear-gradient(135deg, #228B22 0%, #32CD32 50%, #228B22 100%);
+            border-radius: 18px 18px 8px 8px;
+            border: 2px solid #006400;
+            box-shadow: inset -2px -2px 3px rgba(0,0,0,0.15);
+        }
+
+        /* Topi petualang kuning */
+        .explorer-hat {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 12px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            border-radius: 50%;
+            border: 2px solid #FF8C00;
+            z-index: 1;
+        }
+
+        .explorer-hat::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 25px;
+            height: 15px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            border-radius: 12px 12px 5px 5px;
+            border: 2px solid #FF8C00;
+        }
+
+        /* Rambut coklat */
+        .explorer-hair {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 8px;
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            border-radius: 15px 15px 0 0;
+            z-index: 0;
+        }
+
+        .explorer-hair::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 3px;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            border-radius: 50%;
+        }
+
+        .explorer-hair::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            right: 3px;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            border-radius: 50%;
+        }
+
+        /* Tas ransel biru */
+        .explorer-backpack {
+            position: absolute;
+            top: 18px;
+            right: -8px;
+            width: 16px;
+            height: 22px;
+            background: linear-gradient(135deg, #4169E1, #0000CD);
+            border-radius: 8px;
+            border: 2px solid #000080;
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .explorer-backpack::before {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 2px;
+            width: 12px;
+            height: 8px;
+            background: #6495ED;
+            border-radius: 3px;
+            border: 1px solid #4169E1;
+        }
+
+        .explorer-backpack::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 6px;
+            width: 4px;
+            height: 6px;
+            background: #8B4513;
+            border-radius: 2px;
+        }
+
+        /* Celana pendek coklat */
+        .explorer-legs {
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 25px;
+            height: 18px;
+            background: linear-gradient(135deg, #8B4513, #654321);
+            border-radius: 0 0 8px 8px;
+            border: 2px solid #4A2C17;
+        }
+
+        /* Sepatu coklat */
+        .explorer-legs::before {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 2px;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #654321, #4A2C17);
+            border-radius: 4px;
+            border: 1px solid #2F1B14;
+        }
+
+        .explorer-legs::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            right: 2px;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #654321, #4A2C17);
+            border-radius: 4px;
+            border: 1px solid #2F1B14;
+        }
+
+        /* Mata dan wajah */
+        .explorer-eyes {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 6px;
+            z-index: 3;
+        }
+
+        .explorer-eyes::before {
+            content: '';
+            position: absolute;
+            left: 2px;
+            top: 0;
+            width: 4px;
+            height: 4px;
+            background: #2C2C2C;
+            border-radius: 50%;
+        }
+
+        .explorer-eyes::after {
+            content: '';
+            position: absolute;
+            right: 2px;
+            top: 0;
+            width: 4px;
+            height: 4px;
+            background: #2C2C2C;
+            border-radius: 50%;
+        }
+
+        /* Senyum */
+        .explorer-smile {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 4px;
+            border: 2px solid #8B4513;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            z-index: 3;
+        }
+
+        .progress-bar {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 20px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .question-counter {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .settings-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .settings-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .settings-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .settings-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 800px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: modalAppear 0.3s ease;
+        }
+
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .settings-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .close-settings {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .close-settings:hover {
+            background: #d32f2f;
+        }
+
+        .password-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .password-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .password-btn:hover {
+            background: #1976D2;
+        }
+
+        .questions-editor {
+            display: none;
+        }
+
+        .question-item {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+
+        .question-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2196F3;
+            margin-bottom: 15px;
+        }
+
+        .question-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .answer-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .answer-input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .correct-answer {
+            border-color: #4CAF50;
+            background: #f1f8e9;
+        }
+
+        .wrong-answer {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+
+        .save-questions {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .save-questions:hover {
+            background: #45a049;
+        }
+
+        .password-error {
+            color: #f44336;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .save-success {
+            color: #4CAF50;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: modalAppear 0.3s ease;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .question-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 16px;
+            color: #555;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .answer-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .answer-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .answer-btn:first-child {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .answer-btn:last-child {
+            background: #f44336;
+            color: white;
+        }
+
+        .answer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            z-index: 500;
+        }
+
+        .start-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .start-description {
+            font-size: 18px;
+            margin-bottom: 30px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .start-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(139, 0, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            z-index: 500;
+        }
+
+        .success-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 100, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            z-index: 500;
+        }
+
+        .result-title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .result-description {
+            font-size: 20px;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        .restart-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: #1976D2;
+            transform: translateY(-2px);
+        }
+
+        .next-game-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            background: #FFD700;
+            color: #333;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .next-game-btn:hover {
+            background: #FFC107;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+
+        .falling-explorer {
+            animation: fall 2s ease-in;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateX(-50%) translateY(400px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .safe-explorer {
+            animation: celebrate 1s ease;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <button class="settings-btn" onclick="openSettings()">⚙️ Pengaturan</button>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="question-counter" id="questionCounter">Pertanyaan 0/6</div>
+        
+        <div class="mountains"></div>
+        <div class="cliff-left"></div>
+        <div class="cliff-right"></div>
+        <div class="bridge-cable-left"></div>
+        <div class="bridge-cable-right"></div>
+        <div class="bridge-main-cable"></div>
+        <div class="bridge-vertical-cables"></div>
+        <div class="bridge" id="bridge">
+            <div class="bridge-crack" id="bridgeCrack"></div>
+        </div>
+        <div class="explorer" id="explorer">
+            <div class="explorer-hair"></div>
+            <div class="explorer-hat"></div>
+            <div class="explorer-eyes"></div>
+            <div class="explorer-smile"></div>
+            <div class="explorer-backpack"></div>
+            <div class="explorer-legs"></div>
+        </div>
+
+        <div class="start-screen" id="startScreen">
+            <div class="start-title">🌉 Selamatkan Penjelajah! 🌉</div>
+            <div class="start-description">
+                Seorang penjelajah terjebak di jembatan yang retak! Jawab 6 pertanyaan tentang ciri-ciri otot lurik dengan benar untuk menyelamatkannya. 
+                <br><br>
+                <strong>PERINGATAN:</strong> Jika ada 1 jawaban salah, jembatan akan runtuh dan penjelajah akan jatuh!
+            </div>
+            <button class="start-btn" onclick="startGame()">Mulai Penyelamatan</button>
+        </div>
+
+        <div class="game-over" id="gameOver">
+            <div class="result-title">💥 GAME OVER 💥</div>
+            <div class="result-description">
+                Jembatan runtuh! Penjelajah jatuh karena jawaban yang salah.
+                <br>Pelajari lebih lanjut tentang ciri-ciri otot lurik dan coba lagi!
+            </div>
+            <button class="restart-btn" onclick="restartGame()">Coba Lagi</button>
+        </div>
+
+        <div class="success-screen" id="successScreen">
+            <div class="result-title">🎉 BERHASIL! 🎉</div>
+            <div class="result-description">
+                Selamat! Anda berhasil menyelamatkan penjelajah dengan menjawab semua pertanyaan tentang otot lurik dengan benar!
+                <br>Penjelajah sekarang aman di seberang jembatan.
+                <br><br>
+                
+                <!-- Kesimpulan Edukatif -->
+                <div style="background: rgba(255,255,255,0.15); padding: 25px; border-radius: 12px; margin: 25px 0; border: 2px solid #4CAF50; text-align: left;">
+                    <div style="font-size: 22px; font-weight: bold; color: #4CAF50; margin-bottom: 15px; text-align: center;">📚 KESIMPULAN OTOT LURIK</div>
+                    <div style="font-size: 16px; line-height: 1.6; color: #fff;">
+                        <p style="margin-bottom: 12px;"><strong>🔬 Ciri-ciri Utama Otot Lurik:</strong></p>
+                        <ul style="margin-left: 20px; margin-bottom: 15px;">
+                            <li style="margin-bottom: 8px;">Terlihat garis-garis melintang yang tersusun dari daerah gelap dan terang</li>
+                            <li style="margin-bottom: 8px;">Bekerja secara <strong>sadar (volunteer)</strong> sesuai kehendak kita</li>
+                            <li style="margin-bottom: 8px;">Melekat pada <strong>rangka tubuh</strong> untuk menggerakkan tulang</li>
+                            <li style="margin-bottom: 8px;">Berbentuk <strong>silindris dan memanjang</strong> dengan banyak inti sel</li>
+                            <li style="margin-bottom: 8px;">Kontraksi <strong>cepat dan kuat</strong> namun mudah lelah</li>
+                        </ul>
+                        <p style="margin-bottom: 0; font-style: italic; color: #90EE90;">
+                            💪 Otot lurik adalah otot yang memungkinkan kita bergerak, berlari, melompat, dan melakukan aktivitas fisik sehari-hari!
+                        </p>
+                    </div>
+                </div>
+
+                <div style="background: rgba(255,255,255,0.2); padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid #FFD700;">
+                    <div style="font-size: 24px; font-weight: bold; color: #FFD700; margin-bottom: 10px;">🔓 PERMAINAN SELANJUTNYA TERBUKA!</div>
+                    <div style="font-size: 18px; margin-bottom: 15px;">Anda telah membuka akses ke <strong>Pos 2</strong></div>
+                    <div style="background: #FFD700; color: #333; padding: 15px; border-radius: 8px; font-weight: bold; font-size: 20px; letter-spacing: 3px;">
+                        KODE AKSES: 784
+                    </div>
+                    <div style="font-size: 14px; margin-top: 10px; color: #FFD700;">Gunakan kode ini untuk mengakses permainan berikutnya!</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <button class="restart-btn" onclick="restartGame()">🔄 Main Lagi</button>
+                <button class="next-game-btn" onclick="copyAccessCode()">📋 Salin Kode</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="questionModal" style="display: none;">
+        <div class="modal-content">
+            <div class="question-title">Pertanyaan Penyelamatan</div>
+            <div class="question-text" id="questionText"></div>
+            <div class="answer-buttons">
+                <button class="answer-btn" id="answerA" onclick="selectAnswer(true)"></button>
+                <button class="answer-btn" id="answerB" onclick="selectAnswer(false)"></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="settings-modal" id="settingsModal">
+        <div class="settings-content">
+            <div class="settings-header">
+                <div class="settings-title">⚙️ Pengaturan Game</div>
+                <button class="close-settings" onclick="closeSettings()">✕ Tutup</button>
+            </div>
+            
+            <div class="password-section">
+                <h3>🔒 Masukkan Password untuk Edit Pertanyaan</h3>
+                <p style="color: #666; margin-bottom: 15px;">Password diperlukan untuk mengakses editor pertanyaan dan jawaban.</p>
+                <input type="password" class="password-input" id="passwordInput" placeholder="Masukkan password...">
+                <button class="password-btn" onclick="checkPassword()">Buka Editor</button>
+                <div class="password-error" id="passwordError">Password salah! Coba lagi.</div>
+            </div>
+
+            <div class="questions-editor" id="questionsEditor">
+                <h3>📝 Editor Pertanyaan dan Jawaban</h3>
+                <p style="color: #666; margin-bottom: 20px;">Edit pertanyaan dan jawaban di bawah ini. Jawaban benar ditandai dengan warna hijau, jawaban salah dengan warna merah.</p>
+                
+                <div id="questionsList"></div>
+                
+                <button class="save-questions" onclick="saveQuestions()">💾 Simpan Semua Perubahan</button>
+                <div class="save-success" id="saveSuccess">✅ Pertanyaan berhasil disimpan!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Apa yang menjadi ciri khas otot lurik?",
+                correctAnswer: "Garis-garis melintang yang tersusun dari daerah gelap dan terang.",
+                wrongAnswer: "Berbentuk silindris yang bercabang-cabang"
+            },
+            {
+                question: "Bagaimana sifat kerja otot lurik dalam tubuh manusia?",
+                correctAnswer: "Bekerja secara sadar (volunteer)",
+                wrongAnswer: "Bekerja secara tidak sadar (involunter)"
+            },
+            {
+                question: "Dimana lokasi otot lurik dapat ditemukan dalam tubuh?",
+                correctAnswer: "Melekat pada rangka tubuh",
+                wrongAnswer: "Di dinding organ dalam seperti lambung"
+            },
+            {
+                question: "Bagaimana bentuk sel otot lurik?",
+                correctAnswer: "Berbentuk silindris dan memanjang",
+                wrongAnswer: "Berbentuk gelendong dengan ujung meruncing"
+            },
+            {
+                question: "Berapa jumlah inti sel yang dimiliki otot lurik?",
+                correctAnswer: "Memiliki banyak inti sel (multinukleus)",
+                wrongAnswer: "Memiliki satu inti sel (mononukleus)"
+            },
+            {
+                question: "Bagaimana karakteristik kontraksi otot lurik?",
+                correctAnswer: "Kontraksi cepat dan kuat tetapi mudah lelah",
+                wrongAnswer: "Kontraksi lambat dan lemah tetapi tidak mudah lelah"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let gameStarted = false;
+        const ADMIN_PASSWORD = "admin123"; // Password untuk akses editor
+
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            gameStarted = true;
+            currentQuestion = 0;
+            updateProgress();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= questions.length) {
+                // Game berhasil diselesaikan
+                playVictorySound();
+                document.getElementById('explorer').classList.add('safe-explorer');
+                setTimeout(() => {
+                    document.getElementById('successScreen').style.display = 'flex';
+                }, 1000);
+                return;
+            }
+
+            const question = questions[currentQuestion];
+            document.getElementById('questionText').textContent = question.question;
+            
+            // Randomize jawaban
+            const isCorrectFirst = Math.random() < 0.5;
+            if (isCorrectFirst) {
+                document.getElementById('answerA').textContent = question.correctAnswer;
+                document.getElementById('answerB').textContent = question.wrongAnswer;
+                document.getElementById('answerA').onclick = () => selectAnswer(true);
+                document.getElementById('answerB').onclick = () => selectAnswer(false);
+            } else {
+                document.getElementById('answerA').textContent = question.wrongAnswer;
+                document.getElementById('answerB').textContent = question.correctAnswer;
+                document.getElementById('answerA').onclick = () => selectAnswer(false);
+                document.getElementById('answerB').onclick = () => selectAnswer(true);
+            }
+
+            document.getElementById('questionModal').style.display = 'flex';
+            updateQuestionCounter();
+        }
+
+        // Sound Effects Functions
+        function playCorrectSound() {
+            // Create audio context for correct answer sound
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Success sound - ascending notes
+            const frequencies = [523.25, 659.25, 783.99]; // C5, E5, G5
+            frequencies.forEach((freq, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(freq, audioContext.currentTime + index * 0.1);
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0, audioContext.currentTime + index * 0.1);
+                gainNode.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + index * 0.1 + 0.05);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + index * 0.1 + 0.3);
+                
+                oscillator.start(audioContext.currentTime + index * 0.1);
+                oscillator.stop(audioContext.currentTime + index * 0.1 + 0.3);
+            });
+        }
+
+        function playWrongSound() {
+            // Create audio context for wrong answer sound
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Error sound - descending buzz
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.5);
+            oscillator.type = 'sawtooth';
+            
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.4, audioContext.currentTime + 0.05);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        function playVictorySound() {
+            // Create audio context for victory sound
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Victory fanfare
+            const melody = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+            melody.forEach((freq, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(freq, audioContext.currentTime + index * 0.15);
+                oscillator.type = 'triangle';
+                
+                gainNode.gain.setValueAtTime(0, audioContext.currentTime + index * 0.15);
+                gainNode.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + index * 0.15 + 0.05);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + index * 0.15 + 0.4);
+                
+                oscillator.start(audioContext.currentTime + index * 0.15);
+                oscillator.stop(audioContext.currentTime + index * 0.15 + 0.4);
+            });
+        }
+
+        function selectAnswer(isCorrect) {
+            document.getElementById('questionModal').style.display = 'none';
+            
+            if (isCorrect) {
+                // Play correct sound
+                playCorrectSound();
+                
+                currentQuestion++;
+                updateProgress();
+                
+                // Penjelajah bergerak maju
+                const explorer = document.getElementById('explorer');
+                const progress = (currentQuestion / questions.length) * 100;
+                explorer.style.left = `${50 + (progress - 50) * 0.6}%`;
+                
+                setTimeout(() => {
+                    showQuestion();
+                }, 1000);
+            } else {
+                // Play wrong sound
+                playWrongSound();
+                
+                // Game over - jembatan runtuh
+                setTimeout(() => {
+                    gameOver();
+                }, 500);
+            }
+        }
+
+        function gameOver() {
+            const bridge = document.getElementById('bridge');
+            const crack = document.getElementById('bridgeCrack');
+            const explorer = document.getElementById('explorer');
+            
+            // Jembatan retak melebar
+            crack.style.width = '100px';
+            
+            setTimeout(() => {
+                // Penjelajah jatuh
+                explorer.classList.add('falling-explorer');
+                
+                setTimeout(() => {
+                    document.getElementById('gameOver').style.display = 'flex';
+                }, 2000);
+            }, 500);
+        }
+
+        function updateProgress() {
+            const progress = (currentQuestion / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function updateQuestionCounter() {
+            document.getElementById('questionCounter').textContent = `Pertanyaan ${currentQuestion + 1}/6`;
+        }
+
+        function restartGame() {
+            // Reset semua elemen
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('successScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'flex';
+            
+            const explorer = document.getElementById('explorer');
+            const crack = document.getElementById('bridgeCrack');
+            
+            explorer.className = 'explorer';
+            explorer.style.left = '50%';
+            crack.style.width = '4px';
+            
+            currentQuestion = 0;
+            gameStarted = false;
+            
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('questionCounter').textContent = 'Pertanyaan 0/6';
+        }
+
+        // Settings Functions
+        function openSettings() {
+            document.getElementById('settingsModal').style.display = 'flex';
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordError').style.display = 'none';
+            document.getElementById('questionsEditor').style.display = 'none';
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        function checkPassword() {
+            const inputPassword = document.getElementById('passwordInput').value;
+            const errorDiv = document.getElementById('passwordError');
+            
+            if (inputPassword === ADMIN_PASSWORD) {
+                errorDiv.style.display = 'none';
+                document.getElementById('questionsEditor').style.display = 'block';
+                loadQuestionsEditor();
+            } else {
+                errorDiv.style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+            }
+        }
+
+        function loadQuestionsEditor() {
+            const questionsList = document.getElementById('questionsList');
+            questionsList.innerHTML = '';
+            
+            questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-item';
+                questionDiv.innerHTML = `
+                    <div class="question-number">Pertanyaan ${index + 1}</div>
+                    <textarea class="question-input" id="question_${index}" placeholder="Masukkan pertanyaan...">${q.question}</textarea>
+                    <div class="answer-inputs">
+                        <input type="text" class="answer-input correct-answer" id="correct_${index}" placeholder="Jawaban Benar" value="${q.correctAnswer}">
+                        <input type="text" class="answer-input wrong-answer" id="wrong_${index}" placeholder="Jawaban Salah" value="${q.wrongAnswer}">
+                    </div>
+                    <small style="color: #666;">
+                        <strong>Hijau:</strong> Jawaban benar | <strong>Merah:</strong> Jawaban salah
+                    </small>
+                `;
+                questionsList.appendChild(questionDiv);
+            });
+        }
+
+        function saveQuestions() {
+            // Update questions array with new values
+            questions.forEach((q, index) => {
+                const questionText = document.getElementById(`question_${index}`).value;
+                const correctAnswer = document.getElementById(`correct_${index}`).value;
+                const wrongAnswer = document.getElementById(`wrong_${index}`).value;
+                
+                if (questionText.trim() && correctAnswer.trim() && wrongAnswer.trim()) {
+                    questions[index].question = questionText.trim();
+                    questions[index].correctAnswer = correctAnswer.trim();
+                    questions[index].wrongAnswer = wrongAnswer.trim();
+                }
+            });
+            
+            // Show success message
+            const successDiv = document.getElementById('saveSuccess');
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+            
+            // If game is running, restart to apply changes
+            if (gameStarted) {
+                setTimeout(() => {
+                    if (confirm('Pertanyaan telah diubah. Restart game untuk menerapkan perubahan?')) {
+                        restartGame();
+                        closeSettings();
+                    }
+                }, 1000);
+            }
+        }
+
+        // Allow Enter key to check password
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkPassword();
+                }
+            });
+        });
+
+        // Copy access code function
+        function copyAccessCode() {
+            const accessCode = "784";
+            
+            // Try to use clipboard API first
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(accessCode).then(() => {
+                    showCopySuccess();
+                }).catch(() => {
+                    // Fallback if clipboard API fails
+                    fallbackCopyCode(accessCode);
+                });
+            } else {
+                // Fallback for older browsers
+                fallbackCopyCode(accessCode);
+            }
+        }
+
+        function fallbackCopyCode(text) {
+            // Create temporary textarea element
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                showCopySuccess();
+            } catch (err) {
+                // If copy fails, show the code in an alert-style modal
+                showCodeModal(text);
+            }
+            
+            document.body.removeChild(textarea);
+        }
+
+        function showCopySuccess() {
+            // Create and show success notification
+            const notification = document.createElement('div');
+            notification.innerHTML = '✅ Kode berhasil disalin!';
+            notification.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: #4CAF50;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 8px;
+                font-weight: bold;
+                z-index: 3000;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                animation: fadeInOut 2s ease;
+            `;
+            
+            // Add animation keyframes
+            if (!document.getElementById('copyAnimation')) {
+                const style = document.createElement('style');
+                style.id = 'copyAnimation';
+                style.textContent = `
+                    @keyframes fadeInOut {
+                        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+                        20%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                        100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 2000);
+        }
+
+        function showCodeModal(code) {
+            // Create modal to show code if copying fails
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 3000;
+            `;
+            
+            modal.innerHTML = `
+                <div style="background: white; padding: 30px; border-radius: 15px; text-align: center; max-width: 400px; width: 90%;">
+                    <h3 style="margin-bottom: 20px; color: #333;">🔑 Kode Akses Pos 2</h3>
+                    <div style="background: #FFD700; color: #333; padding: 20px; border-radius: 8px; font-weight: bold; font-size: 24px; letter-spacing: 3px; margin-bottom: 20px;">
+                        ${code}
+                    </div>
+                    <p style="color: #666; margin-bottom: 20px;">Salin kode di atas untuk mengakses permainan selanjutnya</p>
+                    <button onclick="this.parentElement.parentElement.remove()" style="background: #2196F3; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold;">Tutup</button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // Initialize
+        updateQuestionCounter();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96d8c8cf77e4f93f',t:'MTc1NDkyNjMzMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
